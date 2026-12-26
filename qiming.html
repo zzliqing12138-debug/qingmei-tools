@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>中文起名工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f0e2; --paper2:#efe6d0; --card:#fdfaf2; --ink:#20302a; --muted:#68766c;
+  --teal:#0f4c3e; --teal2:#17614f; --teal-soft:#e2ede4; --gold:#a9834a; --seal:#b03a2e;
+  --line:#ddd0b4; --shadow:0 10px 30px rgba(31,58,48,.10);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0d1a15;--paper2:#10211a;--card:#16261e;--ink:#eee6d2;--muted:#a7b3a4;
+  --teal:#7fc7ae;--teal2:#9fd8c3;--teal-soft:#1d352a;--gold:#c9a45f;--seal:#e0705f;
+  --line:#2c4436;--shadow:0 10px 30px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(circle at 15% 0%,rgba(169,131,74,.14),transparent 34rem),
+  radial-gradient(circle at 90% 12%,rgba(15,76,62,.12),transparent 30rem),
+  repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,100,60,.045) 27px 28px),
+  var(--paper);
+  color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input{font:inherit}
+button{min-height:44px;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 56px;position:relative}
+.side{position:absolute;right:-6px;top:120px;writing-mode:vertical-rl;letter-spacing:.55em;
+  color:var(--muted);font-family:"Noto Serif SC",serif;font-size:13px;opacity:.75}
+@media(max-width:900px){.side{display:none}}
+.hero{text-align:center;padding:18px 6px 8px}
+.seal{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:8px;
+  background:var(--seal);color:#fff7e8;font-family:"Noto Serif SC",serif;font-weight:900;
+  font-size:15px;line-height:1.25;letter-spacing:.12em;transform:rotate(-3deg);
+  box-shadow:0 6px 16px rgba(176,58,46,.28)}
+.hero h1{font-family:"Ma Shan Zheng","Noto Serif SC",serif;font-weight:400;
+  font-size:clamp(38px,7vw,64px);line-height:1.2;margin:16px 0 8px;color:var(--teal)}
+.hero p{margin:0 auto;max-width:620px;color:var(--muted);font-size:16px}
+.hero p b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+.chips span{border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:5px 13px;font-size:13px;color:var(--teal2);font-weight:500}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:24px;margin-top:22px}
+.field{margin-bottom:20px}
+.field:last-of-type{margin-bottom:6px}
+label.lab,.lab{display:block;font-family:"Noto Serif SC",serif;font-weight:700;font-size:16px;margin-bottom:10px}
+.lab small{font-family:"Noto Sans SC",sans-serif;font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.surname-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+#surname{width:150px;font-family:"Noto Serif SC",serif;font-size:26px;font-weight:700;text-align:center;
+  padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);
+  color:var(--ink);outline:none}
+#surname:focus{border-color:var(--teal2)}
+#surname.err{border-color:var(--seal);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.quick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;min-width:220px}
+.quick button{min-height:38px;min-width:40px;padding:4px 10px;border-radius:10px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);
+  font-family:"Noto Serif SC",serif;font-size:16px}
+.quick button:hover{color:var(--teal);border-color:var(--teal2)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.seg button,.styles button{border:1.5px solid var(--line);background:var(--paper);
+  border-radius:14px;color:var(--ink);padding:10px 8px;text-align:center;transition:.15s}
+.seg button{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700}
+.seg button small{display:block;font-family:"Noto Sans SC",sans-serif;font-weight:400;
+  font-size:12px;color:var(--muted);margin-top:2px}
+.styles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.styles{grid-template-columns:repeat(2,1fr)}}
+.styles button{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700}
+.styles button small{display:block;font-family:"Noto Sans SC",sans-serif;font-weight:400;
+  font-size:12px;color:var(--muted);margin-top:2px}
+.seg button[aria-pressed="true"],.styles button[aria-pressed="true"]{
+  background:var(--teal);border-color:var(--teal);color:#f4efe0}
+@media(prefers-color-scheme:dark){
+  .seg button[aria-pressed="true"],.styles button[aria-pressed="true"]{background:#1d5c49;color:#f4efe0}}
+.seg button[aria-pressed="true"] small,.styles button[aria-pressed="true"] small{color:#cfdcc9}
+#avoid{width:100%;max-width:340px;padding:10px 14px;border:1.5px solid var(--line);
+  border-radius:12px;background:var(--paper);color:var(--ink);outline:none;min-height:44px}
+#avoid:focus{border-color:var(--teal2)}
+.go{width:100%;margin-top:18px;border:0;border-radius:16px;padding:15px;
+  background:linear-gradient(135deg,var(--teal2),var(--teal));color:#f7f2e2;
+  font-family:"Noto Serif SC",serif;font-size:20px;font-weight:900;letter-spacing:.3em;text-indent:.3em;
+  box-shadow:0 10px 22px rgba(15,76,62,.28)}
+@media(prefers-color-scheme:dark){.go{background:linear-gradient(135deg,#22755c,#174c3c)}}
+.go:active{transform:translateY(1px)}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
+.results-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;margin:34px 2px 14px}
+.results-head h2{font-family:"Noto Serif SC",serif;font-size:24px;margin:0;color:var(--teal)}
+.results-head .tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool-btn{min-height:40px;padding:7px 16px;border-radius:999px;border:1.5px solid var(--teal2);
+  background:transparent;color:var(--teal2);font-weight:700;font-size:14px}
+.tool-btn.solid{background:var(--teal);color:#f4efe0;border-color:var(--teal)}
+@media(prefers-color-scheme:dark){.tool-btn.solid{background:#1d5c49}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:20px 20px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:4px;
+  background:linear-gradient(90deg,var(--teal2),var(--gold))}
+.card .num{position:absolute;right:16px;top:14px;width:30px;height:30px;border-radius:7px;
+  background:var(--seal);color:#fff7e8;display:grid;place-items:center;
+  font-family:"Noto Serif SC",serif;font-weight:900;font-size:15px;transform:rotate(3deg)}
+.card .fullname{font-family:"Noto Serif SC",serif;font-weight:900;font-size:38px;
+  letter-spacing:.14em;line-height:1.25;color:var(--ink)}
+.card .fullname .sur{color:var(--teal2)}
+.card .pinyin{color:var(--gold);font-weight:700;letter-spacing:.06em;margin:2px 0 10px;font-size:15px}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.card .tags span{font-size:12px;background:var(--teal-soft);color:var(--teal2);
+  border-radius:999px;padding:2px 10px;font-weight:500}
+.card dl{margin:0;display:grid;gap:9px;font-size:14.5px}
+.card dt{font-family:"Noto Serif SC",serif;font-weight:700;color:var(--teal2);font-size:13px;letter-spacing:.2em}
+.card dd{margin:1px 0 0;color:var(--ink)}
+.card dd.src{color:var(--muted)}
+.card .acts{display:flex;gap:8px;margin-top:15px;border-top:1px dashed var(--line);padding-top:13px}
+.card .acts button{flex:1;min-height:40px;border-radius:11px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);font-size:14px;font-weight:500}
+.card .acts button.fav[aria-pressed="true"]{background:#f7e3df;border-color:var(--seal);color:var(--seal)}
+@media(prefers-color-scheme:dark){.card .acts button.fav[aria-pressed="true"]{background:#3a2320}}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 16px;
+  border:1px dashed var(--line);border-radius:18px;background:var(--card)}
+.how{margin-top:38px}
+.how h2,.cta h2{font-family:"Noto Serif SC",serif;color:var(--teal);font-size:24px;text-align:center;margin:0 0 6px}
+.how>p,.cta>p{text-align:center;color:var(--muted);margin:0 auto 18px;max-width:640px;font-size:14.5px}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:720px){.how-grid{grid-template-columns:1fr}}
+.how-grid article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.how-grid h3{margin:0 0 6px;font-family:"Noto Serif SC",serif;font-size:18px;color:var(--teal2)}
+.how-grid h3 i{font-style:normal;color:var(--seal);margin-right:8px}
+.how-grid p{margin:0;color:var(--muted);font-size:14px}
+.cta{margin-top:42px;background:linear-gradient(160deg,var(--teal),#0a382c);border-radius:22px;
+  padding:30px 24px 26px;color:#eef2e2;box-shadow:var(--shadow)}
+.cta h2{color:#f4efe0}
+.cta>p{color:#c4d6c6}
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.cta-grid{grid-template-columns:1fr}}
+.cta-card{background:rgba(253,250,242,.07);border:1px solid rgba(244,239,224,.28);
+  border-radius:16px;padding:20px}
+.cta-card .where{font-size:12px;letter-spacing:.25em;color:var(--gold);font-weight:700}
+.cta-card h3{margin:6px 0 4px;font-family:"Noto Serif SC",serif;font-size:21px;color:#fbf7ea}
+.cta-card p{margin:0 0 12px;color:#cfe0d0;font-size:14px}
+.cta-card ul{margin:0 0 16px;padding-left:18px;color:#e6ecd9;font-size:14px;display:grid;gap:4px}
+.cta-card button{width:100%;border:0;border-radius:12px;padding:12px;background:#f4efe0;
+  color:#0f4c3e;font-weight:700;font-size:15px}
+.cta .note{text-align:center;color:#a9c2ab;font-size:13px;margin:16px 0 0}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:34px;
+  font-family:"Noto Serif SC",serif;letter-spacing:.15em}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);background:var(--ink);color:var(--paper);padding:11px 22px;
+  border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:9;
+  max-width:88vw;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="side" aria-hidden="true">诗经 · 楚辞 · 论语 · 唐诗宋词</div>
+
+  <header class="hero">
+    <div class="seal" aria-hidden="true">青梅<br>起名</div>
+    <h1>给孩子一个经得起岁月的名字</h1>
+    <p>输入姓氏，选好性别与风格，<b>免费生成 6 个名字方案</b>——每个都有拼音、寓意、出处意象和音形义点评，多取自诗词典籍。</p>
+    <div class="chips"><span>精选 108 组名字库</span><span>多有诗词典籍出处</span><span>避生僻字与谐音梗</span><span>不用注册</span></div>
+  </header>
+
+  <section class="panel" aria-label="起名条件">
+    <div class="field">
+      <label class="lab" for="surname">姓氏<small>支持复姓，如欧阳、司马</small></label>
+      <div class="surname-row">
+        <input id="surname" value="李" maxlength="4" autocomplete="off" inputmode="text" aria-label="姓氏">
+        <div class="quick" id="quick" aria-label="常见姓氏快捷选择"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">性别</span>
+      <div class="seg" id="genderSeg" role="group" aria-label="性别">
+        <button type="button" data-g="b" aria-pressed="false">男孩<small>沉稳 · 担当</small></button>
+        <button type="button" data-g="g" aria-pressed="true">女孩<small>清雅 · 柔韧</small></button>
+        <button type="button" data-g="n" aria-pressed="false">中性<small>男女皆宜</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">期望风格</span>
+      <div class="styles" id="styleSeg" role="group" aria-label="期望风格">
+        <button type="button" data-s="温润" aria-pressed="false">温润<small>温润如玉</small></button>
+        <button type="button" data-s="大气" aria-pressed="false">大气<small>胸怀开阔</small></button>
+        <button type="button" data-s="诗意" aria-pressed="true">诗意<small>诗中有画</small></button>
+        <button type="button" data-s="阳光" aria-pressed="false">阳光<small>明朗朝气</small></button>
+        <button type="button" data-s="清雅" aria-pressed="false">清雅<small>清朗脱俗</small></button>
+        <button type="button" data-s="坚毅" aria-pressed="false">坚毅<small>坚韧有骨</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="lab" for="avoid">避开的字<small>选填，如长辈名字里的字，多个字直接连写</small></label>
+      <input id="avoid" maxlength="12" autocomplete="off" placeholder="例如：强 伟">
+    </div>
+
+    <button class="go" id="goBtn" type="button">生成名字</button>
+    <p class="hint">不满意就再点一次，每次都会换一批新的组合。</p>
+  </section>
+
+  <div class="results-head">
+    <h2 id="resultTitle">名字方案</h2>
+    <div class="tools">
+      <button class="tool-btn" id="copyAll" type="button">复制全部 6 个</button>
+      <button class="tool-btn solid" id="againBtn" type="button">换一批</button>
+    </div>
+  </div>
+  <section class="grid" id="grid" aria-live="polite"></section>
+
+  <section class="how">
+    <h2>挑名字，看三样</h2>
+    <p>好名字要经得起喊、经得起写、经得起岁月。下面三条，也是我们做详细起名时逐个核对的标准。</p>
+    <div class="how-grid">
+      <article><h3><i>音</i>读起来顺口</h3><p>声调有起伏、不拗口，连着姓氏一起念三遍；再想想方言和英文发音，别有尴尬谐音。</p></article>
+      <article><h3><i>形</i>写起来好看</h3><p>笔画繁简搭配，签名、考试填涂都顺手；避开生僻字，免得办证件、挂号时系统打不出来。</p></article>
+      <article><h3><i>义</i>寓意经得起讲</h3><p>出处站得住、寓意说得清。孩子长大问起名字来历，能讲出一个好故事，就是最好的礼物。</p></article>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>想要更讲究的？做一份详细起名</h2>
+    <p>免费版按风格从精选库里搭配；正式定名，建议结合宝宝生辰、父母期望和重名情况，由人工逐个打磨。</p>
+    <div class="cta-grid">
+      <article class="cta-card">
+        <div class="where">国内家长 · 闲鱼</div>
+        <h3>闲鱼宝宝起名</h3>
+        <p>在闲鱼搜「宝宝起名」找到我们，把下面这段咨询文案发过去即可。</p>
+        <ul>
+          <li>结合生辰与五行喜用选字</li>
+          <li>避开长辈用字与不雅谐音</li>
+          <li>10–20 个备选，逐个讲清出处寓意</li>
+          <li>不满意可再改，直到定下来</li>
+        </ul>
+        <button type="button" data-copy="xianyu">复制咨询文案（带上我的条件）</button>
+      </article>
+      <article class="cta-card">
+        <div class="where">OVERSEAS · FIVERR</div>
+        <h3>Fiverr · Chinese Name</h3>
+        <p>For overseas families &amp; friends who want a real Chinese name — search “Chinese Name” on Fiverr and send us this brief.</p>
+        <ul>
+          <li>Names matched to your surname &amp; style</li>
+          <li>Pinyin, meaning &amp; classical source for each</li>
+          <li>Easy to pronounce in English, no awkward sounds</li>
+          <li>Shortlist with our top recommendation</li>
+        </ul>
+        <button type="button" data-copy="fiverr">Copy my brief</button>
+      </article>
+    </div>
+    <p class="note">把心仪的名字先收藏（点卡片上的「收藏」），咨询时一起发过去，我们会在此基础上继续打磨。</p>
+  </section>
+
+  <footer>青梅起名 · 名以载道，字以传情</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* 名字库：[名字, 拼音, 性别 b男孩 g女孩 n中性, 风格, 寓意, 出处, 音形义点评] */
+var NAMES=[
+["怀瑾","Huái Jǐn","b","温润 诗意","心怀美玉，品行高洁","《楚辞·九章·怀沙》“怀瑾握瑜兮”","音：声调一升一降，读来温雅；形：瑾字端正不俗；义：瑾为美玉，喻品德如玉。"],
+["景行","Jǐng Háng","b","温润 坚毅","品行高洁，为人敬仰","《诗经·小雅·车舝》“高山仰止，景行行止”","音：景行响亮沉稳；形：二字方正疏朗；义：景行是大道，喻光明磊落。"],
+["思齐","Sī Qí","b","温润 清雅","见贤思齐，心向美好","《论语·里仁》“见贤思齐焉，见不贤而内自省也”","音：思齐轻柔上扬；形：笔画简洁清爽；义：向贤者看齐，自省上进。"],
+["乐天","Lè Tiān","b","温润 阳光","乐天知命，豁达自在","《周易·系辞上》“乐天知命，故不忧”","音：乐天明快开阔；形：简洁大方好写；义：顺应天道，心境开朗。"],
+["守拙","Shǒu Zhuō","b","温润 坚毅","守拙归真，不事张扬","陶渊明《归园田居》“开荒南野际，守拙归园田”","音：守拙沉稳内敛；形：拙字朴厚；义：守本真、去浮华。"],
+["知远","Zhī Yuǎn","b","温润 大气","心怀远方，见识长远","《荀子·劝学》登高而招，见者远","音：知远由近及远；形：远字舒展；义：目光长远，不困于眼前。"],
+["弘毅","Hóng Yì","b","大气 坚毅","胸怀宽广，意志坚定","《论语·泰伯》“士不可以不弘毅，任重而道远”","音：弘毅铿锵有力；形：二字厚重端方；义：弘大志向，毅然前行。"],
+["致远","Zhì Yuǎn","b","大气 坚毅","宁静致远，志存高远","诸葛亮《诫子书》“非宁静无以致远”","音：致远沉着舒展；形：笔画匀称；义：静心修身，方达远方。"],
+["云帆","Yún Fān","b","大气 诗意","直挂云帆，乘风破浪","李白《行路难》“长风破浪会有时，直挂云帆济沧海”","音：云帆飘逸开阔；形：云轻帆扬；义：志向如帆，驶向沧海。"],
+["长风","Cháng Fēng","b","大气 阳光","长风破浪，意气风发","李白《行路难》“长风破浪会有时”","音：长风朗朗上口；形：简洁有力；义：借长风之势，勇往直前。"],
+["凌云","Líng Yún","b","大气 阳光","凌云壮志，志向高远","《史记·司马相如列传》“飘飘有凌云之气”","音：凌云高扬明亮；形：凌字挺拔；义：志气冲云霄，不甘平庸。"],
+["鹏程","Péng Chéng","b","大气 阳光","鹏程万里，前程远大","《庄子·逍遥游》大鹏“抟扶摇而上者九万里”","音：鹏程宏亮大气；形：鹏字舒展；义：如大鹏展翅，前程万里。"],
+["浩然","Hào Rán","b","大气 温润","浩然正气，坦荡磊落","《孟子·公孙丑上》“我善养吾浩然之气”","音：浩然开阔坦荡；形：浩字水势浩大；义：正气充盈，胸怀坦荡。"],
+["临渊","Lín Yuān","b","大气 诗意","临渊而思，沉稳有谋","《淮南子·说林训》“临渊羡鱼，不如退而结网”","音：临渊低沉深远；形：渊字深邃；义：面对深渊，仍有行动与谋略。"],
+["天阔","Tiān Kuò","b","大气 阳光","天高地阔，心胸开阔","化用“海阔凭鱼跃，天高任鸟飞”","音：天阔明朗开阔；形：阔字舒展；义：天地辽阔，任其驰骋。"],
+["明远","Míng Yuǎn","b","大气 清雅","明理致远，前途光明","取《礼记·大学》“明明德”与致远之意","音：明远清亮悠长；形：明字简洁；义：心明眼亮，志向长远。"],
+["松月","Sōng Yuè","b","诗意 清雅","明月松间，清朗高洁","王维《山居秋暝》“明月松间照，清泉石上流”","音：松月清冷悠远；形：松挺月圆；义：如松如月，清朗自持。"],
+["江枫","Jiāng Fēng","b","诗意 清雅","江枫渔火，诗意安然","张继《枫桥夜泊》“江枫渔火对愁眠”","音：江枫柔和悦耳；形：枫字繁而不乱；义：江边红枫，画面感十足。"],
+["听泉","Tīng Quán","b","诗意 清雅","清泉石上，心静如水","王维《山居秋暝》“清泉石上流”","音：听泉清脆柔和；形：泉字含水灵动；义：静听清泉，心有静气。"],
+["临风","Lín Fēng","b","诗意 阳光","把酒临风，洒脱自在","范仲淹《岳阳楼记》“把酒临风，其喜洋洋者矣”","音：临风轻扬洒脱；形：风字飘逸；义：临风而立，胸怀舒展。"],
+["栖迟","Qī Chí","b","诗意 温润","栖迟衡门，安然自得","《诗经·陈风·衡门》“衡门之下，可以栖迟”","音：栖迟舒缓从容；形：栖字安稳；义：安居自得，不慕浮华。"],
+["南乔","Nán Qiáo","b","诗意 阳光","南有乔木，挺拔向上","《诗经·周南·汉广》“南有乔木，不可休思”","音：南乔明亮挺拔；形：乔字高耸；义：如南方乔木，向阳生长。"],
+["朝阳","Zhāo Yáng","b","阳光 大气","朝阳初升，充满希望","《诗经·大雅·卷阿》“梧桐生矣，于彼朝阳”","音：朝阳响亮温暖；形：阳字明亮；义：如初升太阳，朝气蓬勃。"],
+["向荣","Xiàng Róng","b","阳光 温润","欣欣向荣，生机勃勃","陶渊明《归去来兮辞》“木欣欣以向荣”","音：向荣上扬温暖；形：荣字繁盛；义：草木向荣，生命力旺盛。"],
+["启明","Qǐ Míng","b","阳光 大气","启明星升，开启光明","《诗经·小雅·大东》“东有启明，西有长庚”","音：启明清亮有力；形：启字开启感强；义：如启明星，带来光明与方向。"],
+["旭东","Xù Dōng","b","阳光 大气","旭日东升，前途光明","化用成语“旭日东升”","音：旭东明快有力；形：旭字含日；义：太阳初升，蒸蒸日上。"],
+["晨光","Chén Guāng","b","阳光 清雅","晨光熹微，温暖新生","陶渊明《归去来兮辞》“恨晨光之熹微”","音：晨光柔和明亮；形：晨字含日含辰；义：清晨第一缕光，温暖新生。"],
+["乐山","Lè Shān","b","阳光 温润","仁者乐山，沉稳仁厚","《论语·雍也》“知者乐水，仁者乐山”","音：乐山沉稳温暖；形：山字稳重；义：如山之仁厚，静而有寿。"],
+["清和","Qīng Hé","b","清雅 温润","清风和畅，心境平和","化用王羲之《兰亭集序》“天朗气清，惠风和畅”","音：清和清亮平和；形：二字简洁；义：清朗和顺，气度温和。"],
+["澄明","Chéng Míng","b","清雅 阳光","澄明清澈，心地光明","取谢朓“澄江静如练”之澄明意","音：澄明清澈明亮；形：澄字含水；义：心地澄明，不染尘埃。"],
+["云深","Yún Shēn","b","清雅 诗意","云深不知处，清幽高远","贾岛《寻隐者不遇》“只在此山中，云深不知处”","音：云深悠远含蓄；形：云轻深重；义：云雾深处，自有境界。"],
+["寒山","Hán Shān","b","清雅 诗意","寒山苍翠，清冷高洁","王维《辋川闲居赠裴秀才迪》“寒山转苍翠”","音：寒山清冷沉稳；形：山字稳重；义：如寒山苍翠，清高自持。"],
+["听澜","Tīng Lán","b","清雅 诗意","听水观澜，心静致远","化用《孟子》“观水有术，必观其澜”","音：听澜柔和起伏；形：澜字有水波感；义：静听波澜，心有定力。"],
+["行健","Xíng Jiàn","b","坚毅 大气","天行健，自强不息","《周易·乾卦》“天行健，君子以自强不息”","音：行健铿锵有力；形：健字挺拔；义：如天道运行，刚健不息。"],
+["知行","Zhī Xíng","b","坚毅 清雅","知行合一，脚踏实地","王阳明“知行合一”","音：知行简洁有力；形：二字笔画清爽；义：知与行并重，不尚空谈。"],
+["劲松","Jìng Sōng","b","坚毅 清雅","劲松傲雪，坚韧不拔","《论语·子罕》“岁寒，然后知松柏之后凋也”","音：劲松刚劲有力；形：劲字含力；义：如松经冬，坚韧长青。"],
+["婉清","Wǎn Qīng","g","温润 清雅","清扬婉兮，温婉清丽","《诗经·郑风·野有蔓草》“有美一人，清扬婉兮”","音：婉清柔和清亮；形：婉字柔美；义：温婉而不失清气。"],
+["静姝","Jìng Shū","g","温润 诗意","静女其姝，娴静美好","《诗经·邶风·静女》“静女其姝，俟我于城隅”","音：静姝安静柔美；形：姝字秀气；义：娴静美好，气质出众。"],
+["柔嘉","Róu Jiā","g","温润 大气","柔嘉维则，温柔美好","《诗经·大雅·抑》“敬尔威仪，无不柔嘉”","音：柔嘉柔和明亮；形：嘉字喜庆；义：温柔美好，有分寸感。"],
+["玉润","Yù Rùn","g","温润 清雅","温润如玉，细腻光泽","《礼记·聘义》“温润而泽，仁也”","音：玉润圆润悦耳；形：玉字简洁；义：如玉温润，品性柔和。"],
+["安歌","Ān Gē","g","温润 诗意","安歌缓节，从容美好","《楚辞·九歌·东皇太一》“疏缓节兮安歌”","音：安歌舒缓动听；形：歌字灵动；义：从容安然，如歌美好。"],
+["舒窈","Shū Yǎo","g","温润 诗意","舒窈纠兮，体态美好","《诗经·陈风·月出》“舒窈纠兮，劳心悄兮”","音：舒窈轻柔悠远；形：窈字秀气；义：舒展美好，气质出众。"],
+["昭华","Zhāo Huá","g","大气 诗意","昭华光彩，光明美好","《楚辞·九思》“抱昭华兮宝璋”","音：昭华明亮大气；形：昭字含日；义：光彩照人，前途光明。"],
+["云舒","Yún Shū","g","大气 诗意","云卷云舒，从容自在","化用《菜根谭》“漫随天外云卷云舒”","音：云舒舒展柔和；形：舒字舒展；义：如云舒卷，从容自在。"],
+["长乐","Cháng Lè","g","大气 阳光","长乐未央，长久安乐","汉代瓦当“长乐未央”","音：长乐明亮温暖；形：乐字简洁；义：长久安乐，福气绵长。"],
+["锦程","Jǐn Chéng","g","大气 阳光","锦绣前程，前途美好","化用成语“锦绣前程”","音：锦程明亮大气；形：锦字华美；义：前程如锦，绚烂美好。"],
+["映雪","Yìng Xuě","g","大气 坚毅","映雪读书，勤奋好学","典故“囊萤映雪”，晋孙康映雪读书","音：映雪清亮；形：雪字纯净；义：勤奋好学，清白自持。"],
+["凌霜","Líng Shuāng","g","大气 坚毅","凌霜傲雪，坚韧高洁","化用“凌霜傲雪”之意","音：凌霜清冷有力；形：凌字挺拔；义：不畏严寒，坚韧高洁。"],
+["采薇","Cǎi Wēi","g","诗意 清雅","采薇采薇，清雅自在","《诗经·小雅·采薇》“采薇采薇，薇亦作止”","音：采薇轻柔；形：薇字秀气；义：如山野薇草，清雅自在。"],
+["桃夭","Táo Yāo","g","诗意 阳光","桃之夭夭，灼灼其华","《诗经·周南·桃夭》“桃之夭夭，灼灼其华”","音：桃夭明亮活泼；形：桃字含木含兆；义：如桃花盛开，明艳美好。"],
+["芳菲","Fāng Fēi","g","诗意 阳光","芳菲满园，香气美好","白居易《大林寺桃花》“人间四月芳菲尽”","音：芳菲芬芳柔和；形：芳字秀气；义：花草芬芳，美好宜人。"],
+["杜若","Dù Ruò","g","诗意 清雅","采芳洲兮杜若，清香高洁","《楚辞·九歌·湘君》“采芳洲兮杜若”","音：杜若清雅；形：若字轻盈；义：杜若为香草，喻高洁品性。"],
+["扶疏","Fú Shū","g","诗意 清雅","草木扶疏，生机盎然","陶渊明《读山海经》“绕屋树扶疏”","音：扶疏舒展；形：疏字疏朗；义：枝叶扶疏，生机勃勃。"],
+["栖凤","Qī Fèng","g","诗意 大气","凤凰栖梧，高贵美好","《诗经·大雅·卷阿》“凤凰鸣矣，于彼高冈”，取凤栖梧桐意","音：栖凤高贵明亮；形：凤字华美；义：如凤栖梧，品性高贵。"],
+["晴岚","Qíng Lán","g","阳光 清雅","晴日山岚，清朗明媚","化用“晴岚”山间晴雾之意","音：晴岚明亮柔和；形：岚字含山含风；义：晴空山岚，清朗明媚。"],
+["晨曦","Chén Xī","g","阳光 大气","晨曦初露，希望新生","化用“晨曦”清晨阳光之意","音：晨曦温暖明亮；形：曦字含日；义：清晨第一缕阳光，充满希望。"],
+["暖晴","Nuǎn Qíng","g","阳光 温润","暖日晴空，温暖明媚","化用“暖晴”之意","音：暖晴温暖明亮；形：晴字含日；义：如暖阳晴空，温暖人心。"],
+["笑语","Xiào Yǔ","g","阳光 温润","笑语盈盈，活泼可爱","苏轼《蝶恋花》“笑语盈盈暗香去”","音：笑语活泼动听；形：笑字亲切；义：笑语盈盈，讨人喜欢。"],
+["欣然","Xīn Rán","g","阳光 温润","欣然自得，快乐满足","陶渊明《五柳先生传》“欣然忘食”","音：欣然明亮愉悦；形：欣字含喜；义：欣然自得，心境快乐。"],
+["阳春","Yáng Chūn","g","阳光 诗意","阳春布德泽，温暖美好","汉乐府《长歌行》“阳春布德泽，万物生光辉”","音：阳春温暖明亮；形：春字生机；义：如阳春三月，温暖美好。"],
+["清婉","Qīng Wǎn","g","清雅 温润","清婉秀丽，清新温婉","化用《诗经》“清扬婉兮”之意","音：清婉清亮柔和；形：婉字柔美；义：清新温婉，气质出众。"],
+["素心","Sù Xīn","g","清雅 温润","素心人，纯净真诚","陶渊明《移居》“闻多素心人”","音：素心纯净柔和；形：素字简洁；义：心地纯净，真诚待人。"],
+["清晖","Qīng Huī","g","清雅 诗意","清晖娱人，光辉清朗","谢灵运《石壁精舍还湖中作》“清晖能娱人”","音：清晖清亮；形：晖字含日；义：清朗光辉，令人愉悦。"],
+["含章","Hán Zhāng","g","清雅 坚毅","含章可贞，内含文采","《周易·坤卦》“含章可贞”","音：含章含蓄有力；形：章字端正；义：内含文采，低调有内涵。"],
+["雅琴","Yǎ Qín","g","清雅 温润","雅琴清音，优雅美好","化用“雅琴”之意","音：雅琴优雅动听；形：琴字秀气；义：如雅琴清音，优雅美好。"],
+["凝香","Níng Xiāng","g","清雅 诗意","凝香不散，香气美好","取李清照《醉花阴》“有暗香盈袖”之凝香意","音：凝香柔和芬芳；形：香字秀气；义：香气凝聚，美好宜人。"],
+["若兰","Ruò Lán","g","坚毅 清雅","气若幽兰，高洁坚韧","化用“气若幽兰”之意","音：若兰清雅柔和；形：兰字秀气；义：如幽兰高洁，坚韧自持。"],
+["青竹","Qīng Zhú","g","坚毅 清雅","青竹有节，坚韧正直","郑燮《竹石》“咬定青山不放松”取竹之意","音：青竹清亮有力；形：竹字挺拔；义：如竹有节，坚韧正直。"],
+["守心","Shǒu Xīn","g","坚毅 温润","守心不移，坚定真诚","化用“守心”之意","音：守心沉稳柔和；形：心字简洁；义：守住本心，坚定真诚。"],
+["恒心","Héng Xīn","g","坚毅 大气","恒心如一，坚持不懈","《论语·述而》“得见有恒者，斯可矣”","音：恒心沉稳有力；形：恒字端正；义：有恒心者，终有所成。"],
+["贞松","Zhēn Sōng","g","坚毅 清雅","贞松傲雪，坚贞不屈","化用松柏贞固之意","音：贞松清冷有力；形：松字挺拔；义：如松贞固，坚贞不屈。"],
+["怀霜","Huái Shuāng","g","坚毅 诗意","怀霜履雪，清白坚韧","化用“怀霜”之意","音：怀霜清冷柔和；形：霜字纯净；义：心怀清白，坚韧自持。"],
+["安之","Ān Zhī","n","温润 坚毅","安之若素，从容淡定","化用成语“安之若素”","音：安之平和从容；形：二字极简；义：安然自处，不慌不忙。"],
+["知秋","Zhī Qiū","n","诗意 清雅","一叶知秋，敏锐通透","《淮南子·说山训》“见一叶落而知岁之将暮”","音：知秋清亮含蓄；形：秋字含禾含火；义：见微知著，通透敏锐。"],
+["望舒","Wàng Shū","n","大气 诗意","望舒御月，光明高远","《楚辞·离骚》“前望舒使先驱兮”望舒为月神","音：望舒开阔舒展；形：望字远眺感；义：如月神望舒，光明高远。"],
+["鹿鸣","Lù Míng","n","诗意 阳光","呦呦鹿鸣，和乐美好","《诗经·小雅·鹿鸣》“呦呦鹿鸣，食野之苹”","音：鹿鸣清脆活泼；形：鹿字灵动；义：鹿鸣和乐，亲近自然。"],
+["星野","Xīng Yě","n","大气 诗意","星垂平野，辽阔明亮","杜甫《旅夜书怀》“星垂平野阔，月涌大江流”","音：星野明亮开阔；形：星字含日；义：星空原野，胸怀辽阔。"],
+["既白","Jì Bái","n","诗意 阳光","东方既白，黎明将至","苏轼《赤壁赋》“不知东方之既白”","音：既白清亮有力；形：白字极简；义：天将破晓，充满希望。"],
+["嘉树","Jiā Shù","n","诗意 坚毅","后皇嘉树，独立不迁","《楚辞·橘颂》“后皇嘉树，橘徕服兮”","音：嘉树明亮稳重；形：树字挺拔；义：如嘉树独立，品性坚定。"],
+["青禾","Qīng Hé","n","阳光 温润","青青禾苗，生机勃勃","化用“青禾”禾苗之意","音：青禾清新柔和；形：禾字简洁；义：如青青禾苗，生机勃勃。"],
+["予安","Yǔ Ān","n","温润 阳光","予你安然，平安喜乐","化用“予安”之意","音：予安柔和温暖；形：安字安稳；义：给予安然，平安喜乐。"],
+["思远","Sī Yuǎn","n","大气 坚毅","思虑长远，志存高远","化用“思远”之意","音：思远沉稳舒展；形：远字舒展；义：思虑长远，不困眼前。"],
+["景和","Jǐng Hé","n","温润 阳光","春和景明，和煦明亮","范仲淹《岳阳楼记》“春和景明，波澜不惊”","音：景和明亮平和；形：景字含日；义：春光和煦，景色明亮。"],
+["春和","Chūn Hé","n","阳光 温润","春和景明，温暖和煦","范仲淹《岳阳楼记》“春和景明”","音：春和温暖柔和；形：春字生机；义：如春日和煦，温暖人心。"],
+["清朗","Qīng Lǎng","n","清雅 阳光","清朗明亮，心境开阔","化用“清朗”之意","音：清朗清亮明快；形：朗字含月；义：清朗明亮，心境开阔。"],
+["朗月","Lǎng Yuè","n","清雅 诗意","朗月清风，明亮美好","化用“朗月清风”之意","音：朗月明亮柔和；形：月字简洁；义：如朗月当空，明亮美好。"],
+["云开","Yún Kāi","n","阳光 大气","守得云开见月明","化用“守得云开见月明”","音：云开舒展明亮；形：开字开启感；义：云开雾散，前途光明。"],
+["见山","Jiàn Shān","n","诗意 坚毅","悠然见南山，从容自在","陶渊明《饮酒》“采菊东篱下，悠然见南山”","音：见山沉稳开阔；形：山字稳重；义：悠然见山，心境从容。"],
+["南山","Nán Shān","n","大气 温润","寿比南山，稳重长久","《诗经·小雅·天保》“如南山之寿”","音：南山沉稳大气；形：山字稳重；义：如南山稳固，长寿安康。"],
+["守真","Shǒu Zhēn","n","坚毅 清雅","守真不移，真诚坚定","化用“守真”之意","音：守真沉稳有力；形：真字端正；义：守住本真，真诚坚定。"],
+["和光","Hé Guāng","n","温润 清雅","和光同尘，温和包容","《道德经》“和其光，同其尘”","音：和光柔和明亮；形：光字明亮；义：温和包容，不露锋芒。"],
+["知止","Zhī Zhǐ","n","坚毅 清雅","知止而后有定","《礼记·大学》“知止而后有定”","音：知止简洁有力；形：止字稳重；义：知进退，心有定力。"],
+["有恒","Yǒu Héng","n","坚毅 温润","有恒者，终有所成","《论语·述而》“得见有恒者，斯可矣”","音：有恒沉稳；形：恒字端正；义：持之以恒，终有所成。"],
+["嘉禾","Jiā Hé","n","阳光 温润","嘉禾丰茂，丰收美好","化用“嘉禾”之意","音：嘉禾明亮柔和；形：禾字简洁；义：如嘉禾丰茂，丰收美好。"],
+["星河","Xīng Hé","n","大气 诗意","星河欲转，辽阔浪漫","李清照《渔家傲》“星河欲转千帆舞”","音：星河明亮辽阔；形：河字含水；义：如星河辽阔，浪漫大气。"],
+["河清","Hé Qīng","n","大气 清雅","河清海晏，天下太平","化用成语“河清海晏”","音：河清清亮开阔；形：清字含水；义：河水清澈，天下太平。"],
+["海晏","Hǎi Yàn","n","大气 温润","海晏河清，安宁美好","化用成语“海晏河清”","音：海晏开阔平和；形：海字大气；义：海波平静，安宁美好。"],
+["观海","Guān Hǎi","n","大气 诗意","东临碣石，以观沧海","曹操《观沧海》“东临碣石，以观沧海”","音：观海开阔大气；形：海字含水；义：观海听涛，胸怀辽阔。"],
+["沧海","Cāng Hǎi","n","大气 诗意","沧海横流，胸怀辽阔","化用“沧海”之意","音：沧海开阔深远；形：沧字含水；义：如沧海辽阔，包容万物。"],
+["怀安","Huái Ān","n","温润 大气","心怀安然，平安喜乐","化用“怀安”之意","音：怀安柔和温暖；形：安字安稳；义：心怀安然，平安喜乐。"],
+["明和","Míng Hé","n","温润 清雅","明亮和顺，温和美好","化用“明和”之意","音：明和平和明亮；形：明字简洁；义：明亮和顺，温和美好。"],
+["风清","Fēng Qīng","n","清雅 阳光","风清月白，清朗美好","化用“风清月白”之意","音：风清轻扬清亮；形：风字飘逸；义：清风明月，清朗美好。"],
+["归朴","Guī Pǔ","n","温润 坚毅","返璞归真，质朴真诚","化用成语“返璞归真”","音：归朴沉稳质朴；形：朴字含木；义：回归质朴，真诚本真。"],
+["含光","Hán Guāng","n","清雅 大气","含光不露，内敛有华","化用“含光”之意","音：含光含蓄明亮；形：光字明亮；义：内含光华，低调有内涵。"],
+["乐知","Lè Zhī","n","阳光 清雅","乐于求知，好学上进","化用“乐知”之意","音：乐知明快清亮；形：知字简洁；义：乐于求知，好学上进。"],
+["青原","Qīng Yuán","n","大气 坚毅","青青原野，辽阔生机","化用“青原”之意","音：青原清新开阔；形：原字舒展；义：如青青原野，辽阔生机。"],
+["安禾","Ān Hé","n","温润 阳光","安然如禾，平安丰足","化用“安禾”之意","音：安禾柔和温暖；形：禾字简洁；义：安然丰足，平安喜乐。"],
+["行之","Xíng Zhī","n","坚毅 大气","行之有效，脚踏实地","化用“行之”之意","音：行之简洁有力；形：行字挺拔；义：脚踏实地，行之有效。"]
+];
+var SURNAME_PINYIN={"王":"Wáng","李":"Lǐ","张":"Zhāng","刘":"Liú","陈":"Chén","杨":"Yáng","黄":"Huáng","周":"Zhōu","吴":"Wú","徐":"Xú","孙":"Sūn","胡":"Hú","朱":"Zhū","高":"Gāo","林":"Lín","何":"Hé","郭":"Guō","马":"Mǎ","罗":"Luó","梁":"Liáng","宋":"Sòng","郑":"Zhèng","谢":"Xiè","韩":"Hán","唐":"Táng","冯":"Féng","于":"Yú","董":"Dǒng","萧":"Xiāo","程":"Chéng","曹":"Cáo","袁":"Yuán","邓":"Dèng","许":"Xǔ","傅":"Fù","沈":"Shěn","曾":"Zēng","彭":"Péng","吕":"Lǚ","苏":"Sū","卢":"Lú","蒋":"Jiǎng","蔡":"Cài","贾":"Jiǎ","魏":"Wèi","薛":"Xuē","叶":"Yè","阎":"Yán","余":"Yú","潘":"Pān","杜":"Dù","戴":"Dài","夏":"Xià","钟":"Zhōng","汪":"Wāng","田":"Tián","任":"Rén","姜":"Jiāng","范":"Fàn","方":"Fāng","石":"Shí","姚":"Yáo","谭":"Tán","廖":"Liào","邹":"Zōu","熊":"Xióng","金":"Jīn","陆":"Lù","郝":"Hǎo","孔":"Kǒng","白":"Bái","崔":"Cuī","康":"Kāng","毛":"Máo","邱":"Qiū","秦":"Qín","江":"Jiāng","史":"Shǐ","顾":"Gù","侯":"Hóu","邵":"Shào","孟":"Mèng","龙":"Lóng","万":"Wàn","段":"Duàn","雷":"Léi","钱":"Qián","汤":"Tāng","尹":"Yǐn","黎":"Lí","易":"Yì","常":"Cháng","武":"Wǔ","莫":"Mò","贺":"Hè","赖":"Lài","龚":"Gōng","文":"Wén","单":"Shàn","解":"Xiè","查":"Zhā","乐":"Yuè","仇":"Qiú","朴":"Piáo","翟":"Zhái","盖":"Gě","种":"Chóng","区":"Ōu","欧阳":"Ōuyáng","司马":"Sīmǎ","上官":"Shàngguān","诸葛":"Zhūgě","东方":"Dōngfāng","皇甫":"Huángfǔ","尉迟":"Yùchí","公孙":"Gōngsūn","慕容":"Mùróng","令狐":"Lìnghú","宇文":"Yǔwén","长孙":"Zhǎngsūn","夏侯":"Xiàhóu","司徒":"Sītú","司空":"Sīkōng","欧":"Ōu","司":"Sī"};
+var GENDER_LABEL={b:"男孩",g:"女孩",n:"中性"};
+var NUMS=["壹","贰","叁","肆","伍","陆"];
+var state={gender:"g",style:"诗意",current:[],favs:{}};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+function copyText(text,msg){
+  function done(){toast(msg||"已复制，去粘贴发送吧")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;
+    ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){toast("复制失败，请长按文字手动复制")}
+    document.body.removeChild(ta)}
+}
+function surname(){return $("surname").value.trim().replace(/\s+/g,"")}
+function surnamePinyin(s){
+  if(SURNAME_PINYIN[s])return SURNAME_PINYIN[s];
+  var parts=[];for(var i=0;i<s.length;i++){if(SURNAME_PINYIN[s[i]])parts.push(SURNAME_PINYIN[s[i]])}
+  return parts.join(" ");
+}
+function pool(){
+  var s=surname(),avoid=$("avoid").value.replace(/[\s,，、]/g,"");
+  return NAMES.filter(function(n){
+    if(state.gender==="n"){if(n[2]!=="n")return false}
+    else if(n[2]!==state.gender&&n[2]!=="n")return false;
+    if(n[3].split(" ").indexOf(state.style)<0)return false;
+    if(s&&n[0][0]===s[s.length-1])return false;
+    for(var i=0;i<avoid.length;i++){if(n[0].indexOf(avoid[i])>=0)return false}
+    return true;
+  });
+}
+function generate(scroll){
+  var s=surname();
+  if(!s||!/^[\u4e00-\u9fff]{1,4}$/.test(s)){
+    var inp=$("surname");inp.classList.remove("err");void inp.offsetWidth;inp.classList.add("err");
+    inp.focus();toast("先填一下姓氏（1–4 个汉字，复姓也可以）");return;
+  }
+  var all=pool();
+  var prev=state.current.map(function(n){return n[0]});
+  var fresh=all.filter(function(n){return prev.indexOf(n[0])<0});
+  var use=fresh.length>=6?fresh:all;
+  var picked=[];
+  if(state.gender==="n"){picked=shuffle(use).slice(0,6)}
+  else{
+    var main=shuffle(use.filter(function(n){return n[2]===state.gender}));
+    var neutral=shuffle(use.filter(function(n){return n[2]==="n"}));
+    picked=main.slice(0,4).concat(neutral.slice(0,2));
+    if(picked.length<6){
+      var rest=shuffle(use.filter(function(n){return picked.indexOf(n)<0}));
+      picked=picked.concat(rest.slice(0,6-picked.length));
+    }
+    picked=shuffle(picked);
+  }
+  state.current=picked;
+  render();
+  if(scroll)$("resultTitle").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function fullName(n){return surname()+n[0]}
+function render(){
+  var s=surname(),sp=surnamePinyin(s);
+  $("resultTitle").textContent=s+"姓"+GENDER_LABEL[state.gender]+" · "+state.style+"风 · "+state.current.length+" 个方案";
+  var grid=$("grid");
+  if(!state.current.length){
+    grid.innerHTML='<div class="empty">这个组合下暂时没有合适的名字，试试减少「避开的字」或换一种风格。</div>';
+    return;
+  }
+  grid.innerHTML=state.current.map(function(n,i){
+    var fav=!!state.favs[fullName(n)];
+    var tags=n[3].split(" ").map(function(t){return "<span>"+esc(t)+"风</span>"}).join("")
+      +"<span>"+(n[2]==="n"?"中性":GENDER_LABEL[n[2]])+"</span>";
+    return '<article class="card"><div class="num" aria-hidden="true">'+NUMS[i]+'</div>'
+      +'<div class="fullname"><span class="sur">'+esc(s)+'</span>'+esc(n[0])+'</div>'
+      +'<div class="pinyin">'+esc((sp?sp+" ":"")+n[1])+'</div>'
+      +'<div class="tags">'+tags+'</div>'
+      +'<dl><div><dt>寓意</dt><dd>'+esc(n[4])+'</dd></div>'
+      +'<div><dt>出处</dt><dd class="src">'+esc(n[5])+'</dd></div>'
+      +'<div><dt>音 · 形 · 义</dt><dd>'+esc(n[6])+'</dd></div></dl>'
+      +'<div class="acts"><button type="button" class="fav" data-fav="'+i+'" aria-pressed="'+fav+'">'
+      +(fav?"♥ 已收藏":"♡ 收藏")+'</button>'
+      +'<button type="button" data-copyone="'+i+'">复制这个名字</button></div></article>';
+  }).join("");
+  grid.querySelectorAll("[data-fav]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var n=state.current[+btn.getAttribute("data-fav")],key=fullName(n);
+      if(state.favs[key])delete state.favs[key];else state.favs[key]=n;
+      render();
+    });
+  });
+  grid.querySelectorAll("[data-copyone]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var n=state.current[+btn.getAttribute("data-copyone")];
+      copyText(fullName(n)+"（"+(surnamePinyin(surname())+" "+n[1]).trim()+"）— "+n[4]+"。出处："+n[5],
+        "已复制「"+fullName(n)+"」");
+    });
+  });
+}
+function favList(){
+  return Object.keys(state.favs).map(function(k){return k}).join("、");
+}
+function brief(kind){
+  var s=surname()||"（待填）",fav=favList();
+  if(kind==="fiverr"){
+    return "Hi! I'd like a Chinese name. Surname: "+s+", for a "
+      +(state.gender==="b"?"boy":state.gender==="g"?"girl":"child (gender-neutral)")
+      +", style: "+state.style+"."
+      +(fav?" Names I liked from your free tool: "+fav+".":"")
+      +" Please send a shortlist with pinyin, meanings and sources. Thank you!";
+  }
+  return "你好，我想给宝宝起名。姓氏："+s+"，性别："+GENDER_LABEL[state.gender]
+    +"，喜欢"+state.style+"风格。"
+    +(fav?"免费工具里我看中了："+fav+"，希望在此基础上打磨。":"")
+    +"宝宝出生日期/预产期是____，希望避开的字是____。请问详细起名怎么收费、包含哪些内容？";
+}
+/* 快捷姓氏 */
+["王","李","张","刘","陈","杨","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁"].forEach(function(s){
+  var b=document.createElement("button");b.type="button";b.textContent=s;
+  b.addEventListener("click",function(){$("surname").value=s;generate(false)});
+  $("quick").appendChild(b);
+});
+function segWire(id,attr,key){
+  $(id).querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      $(id).querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+      btn.setAttribute("aria-pressed","true");
+      state[key]=btn.getAttribute(attr);
+      generate(false);
+    });
+  });
+}
+segWire("genderSeg","data-g","gender");
+segWire("styleSeg","data-s","style");
+$("goBtn").addEventListener("click",function(){generate(true)});
+$("againBtn").addEventListener("click",function(){generate(false);toast("已换一批新的")});
+$("surname").addEventListener("change",function(){generate(false)});
+$("surname").addEventListener("keydown",function(e){if(e.key==="Enter")generate(true)});
+$("avoid").addEventListener("change",function(){generate(false)});
+$("copyAll").addEventListener("click",function(){
+  if(!state.current.length){toast("先生成名字再复制");return}
+  var s=surname(),sp=surnamePinyin(s);
+  var text=s+"姓"+GENDER_LABEL[state.gender]+" · "+state.style+"风名字方案\n"
+    +state.current.map(function(n,i){
+      return (i+1)+". "+fullName(n)+"（"+(sp+" "+n[1]).trim()+"）"+n[4]+"；出处："+n[5];
+    }).join("\n");
+  copyText(text,"6 个名字已复制，可发给家人一起挑");
+});
+document.querySelectorAll("[data-copy]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    copyText(brief(btn.getAttribute("data-copy")),
+      btn.getAttribute("data-copy")==="fiverr"?"Brief copied — paste it on Fiverr":"咨询文案已复制，去闲鱼粘贴发送吧");
+  });
+});
+generate(false);
+</script>
+</body>
+</html>
